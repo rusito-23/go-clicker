@@ -20,6 +20,21 @@ func FindGameByExternalID(db *gorm.DB, ExternalID string) (Model, error) {
 	return game, err
 }
 
+// ClickGame -
+// Adds one click to a game that is not finished and marks it as started.
+// The check and the increment run in a single statement, so concurrent
+// clicks are never lost and a finished game is never reopened.
+// Returns false if the game was already finished.
+func ClickGame(db *gorm.DB, game *Model) (bool, error) {
+	result := db.Model(&Model{}).
+		Where("id = ? AND status <> ?", game.ID, Finished).
+		Updates(map[string]interface{}{
+			"click_score": gorm.Expr("click_score + 1"),
+			"status":      Started,
+		})
+	return result.RowsAffected > 0, result.Error
+}
+
 // InsertGame -
 // Inserts a new game into the database
 func InsertGame(db *gorm.DB, game *Model) error {

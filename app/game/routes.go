@@ -118,19 +118,26 @@ func Click(c *gin.Context) {
 	}
 
 	// Validate game state
-	if game.Status != Finished {
+	if game.Status == Finished {
 		c.JSON(http.StatusPreconditionFailed, errBuilder.InvalidGameState())
 		return
 	}
 
-	// Update the game
-	game.Status = Started
+	// Increment game score and mark it as started
+	clicked, err := ClickGame(db, &game)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, errBuilder.FailedToUpdateGame())
+		return
+	}
 
-	// Increment game score
-	game.ClickScore++
+	// The game was finished in the meantime
+	if !clicked {
+		c.JSON(http.StatusPreconditionFailed, errBuilder.InvalidGameState())
+		return
+	}
 
-	// Update the game in the DB
-	err = SaveGame(db, &game)
+	// Retrieve the updated game
+	game, err = FindGameByExternalID(db, game.ExternalID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, errBuilder.FailedToUpdateGame())
 		return
