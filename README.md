@@ -13,18 +13,19 @@ Incremental game built in Go.
 - [golangci-lint](https://golangci-lint.run/usage/install/#local-installation)
 - [pre-commit](https://pre-commit.com/#installation)
 - [docker](https://docs.docker.com/get-docker/)
-- go 1.16
+- go 1.16 or newer
 
 </details>
 
 ## :wrench: Set up & Run
 
 - Run `pre-commit install`
-- Run `docker-compose build && docker-compose up`
+- Run `docker compose up --build`
 - The app should start listening on `localhost:8080`
 
 - The [docker file](./Dockerfile) uses [CompileDaemon](github.com/githubnemo/CompileDaemon) to automatically reload the app
-- Run `docker exec -ti go-clicker_database_1 psql go-clicker-db -U root` to access the `postgresql` CLI and see the DB contents
+- Run `docker compose exec database psql go-clicker-db -U root` to access the `postgresql` CLI and see the DB contents
+- Run `go test ./...`, or `docker compose run --rm --no-deps --entrypoint go server test ./...` with Docker only, to run the tests
 
 ## :page_with_curl: API Docs
 
