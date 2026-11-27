@@ -20,6 +20,7 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	{
 		// Define the possible routes for the `game` path
 		userRoutes.GET("/ping", ping)
+		userRoutes.POST("", Create)
 		userRoutes.POST("/", Create)
 		userRoutes.GET("/scoreboard", Scoreboard)
 		userRoutes.GET("/:external_id", Retrieve)
