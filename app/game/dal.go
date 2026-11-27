@@ -35,6 +35,16 @@ func ClickGame(db *gorm.DB, game *Model) (bool, error) {
 	return result.RowsAffected > 0, result.Error
 }
 
+// FinishGame -
+// Marks a game as finished, unless it already is.
+// Only the status changes, so a finished game keeps the time it finished
+// as its last update.
+func FinishGame(db *gorm.DB, game *Model) error {
+	return db.Model(&Model{}).
+		Where("id = ? AND status <> ?", game.ID, Finished).
+		Update("status", Finished).Error
+}
+
 // InsertGame -
 // Inserts a new game into the database
 func InsertGame(db *gorm.DB, game *Model) error {

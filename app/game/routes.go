@@ -160,14 +160,21 @@ func Finalize(c *gin.Context) {
 		return
 	}
 
-	// Always update the game state
-	game.Status = Finished
+	// A finished game stays as it is
+	if game.Status != Finished {
+		// Update only the game state, keeping the clicks made meanwhile
+		err = FinishGame(db, &game)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, errBuilder.FailedToUpdateGame())
+			return
+		}
 
-	// Update the game in the DB
-	err = SaveGame(db, &game)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, errBuilder.FailedToUpdateGame())
-		return
+		// Retrieve the updated game
+		game, err = FindGameByExternalID(db, game.ExternalID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, errBuilder.FailedToUpdateGame())
+			return
+		}
 	}
 
 	// Serialize game
