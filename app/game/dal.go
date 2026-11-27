@@ -5,10 +5,18 @@ import (
 )
 
 // ListGames -
-// Lists all of the games sorted by score
+// Lists the finished games, highest score first.
+// Between equal scores, the game finished first comes first: a finished game
+// is never updated again, so its last update is the time it finished.
 func ListGames(db *gorm.DB, count int) ([]Model, error) {
 	var games []Model
-	err := db.Limit(count).Order("click_score").Find(&games).Error
+	err := db.
+		Where("status = ?", Finished).
+		Order("click_score DESC").
+		Order("updated_at ASC").
+		Order("id ASC").
+		Limit(count).
+		Find(&games).Error
 	return games, err
 }
 

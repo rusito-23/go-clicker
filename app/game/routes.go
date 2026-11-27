@@ -28,6 +28,12 @@ func RegisterRoutes(group *gin.RouterGroup) {
 	}
 }
 
+// Limits of the scoreboard `count` parameter
+const (
+	minScoreboardCount = 1
+	maxScoreboardCount = 100
+)
+
 // Handle ping
 func ping(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "pong"})
@@ -45,9 +51,9 @@ func Scoreboard(c *gin.Context) {
 		stringCount = "10"
 	}
 
-	// Convert count to integer if possible
+	// Convert count to integer if possible, between 1 and 100
 	count, err := strconv.Atoi(stringCount)
-	if err != nil {
+	if err != nil || count < minScoreboardCount || count > maxScoreboardCount {
 		c.JSON(http.StatusBadRequest, errBuilder.InvalidCountParameter())
 		return
 	}
@@ -61,7 +67,7 @@ func Scoreboard(c *gin.Context) {
 
 	// Serialize the retrieved games
 	serializer := ScoreboardSerializer{c, games}
-	c.JSON(http.StatusCreated, gin.H{"games": serializer.Response()})
+	c.JSON(http.StatusOK, gin.H{"games": serializer.Response()})
 }
 
 // Create - Handle post request
